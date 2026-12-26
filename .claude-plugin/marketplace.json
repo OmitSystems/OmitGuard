@@ -1,0 +1,10 @@
+{
+  "name": "omit",
+  "owner": {"name": "Omit Systems"},
+  "plugins": [
+    {
+      "name": "omit-guard",
+      "source": "./packages/omit-guard/adapters/claude"
+    }
+  ]
+}

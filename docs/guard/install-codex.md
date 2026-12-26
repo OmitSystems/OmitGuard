@@ -1,0 +1,61 @@
+# Install Agent Guard in Codex
+
+Strength: Unverified. Codex CLI was not installed when the verification file was written, so every fact is from documentation. The MCP proxy is the intended path; a Bash deny hook is trivially bypassed and cannot be better than Advisory even if verified.
+
+Free means everything: every detector, names included, every adapter and the proxy, with no licence and no trial. The only paid part is the fine-tuned Accuracy model, a later addition that arrives through an installed, entitled Omit. Nothing in this install needs it.
+
+## 1. Fresh-install behaviour
+
+A fresh install has no names model. Names are `missing` and every redaction fails closed with `GUARD_NAMES_MODEL_MISSING` until `omit-guard setup` runs. This is intended: there is no silent fallback to a weaker mode.
+
+## 2. Prerequisites
+
+Python 3.11 or newer, in the same environment the host will start `omit-guard` from.
+
+## 3. Install the package
+
+```
+pip install ./packages/omit-guard
+```
+
+Run this from a clone of the repository, or install the published package with `uv tool install omit-guard`.
+
+## 4. First run
+
+Run `omit-guard setup`. It prints the limits, then asks y/N before it downloads the names model once from github.com, showing the URL and size (33.5 MB). Servers, hooks and the proxy never download. Air-gapped: `omit-guard names install --from WHEEL`.
+
+## 5. Connect the host
+
+```
+codex mcp add data -- omit-guard proxy --host codex -- <your data server command>
+codex mcp list
+```
+
+Codex's default MCP startup timeout is 10 seconds, short for a cold start with names on. Raise `startup_timeout_sec` in `~/.codex/config.toml`. There is no documented `codex plugin install` command; the plugin route is `/plugins` inside `codex`.
+
+`omit-guard setup` can wrap stdio servers in `~/.codex/config.toml` and `.codex/config.toml` in trusted projects. It edits only the `[mcp_servers.NAME]` table it wraps; keys the wrapper does not own, such as `startup_timeout_sec`, are kept. The y/N prompt, private backup, tracked-file warning and unwrap behaviour are described in [Any MCP host](install-any-mcp-host.md). URL entries in Codex are report-only in v1.
+
+Nothing in this host is verified yet. Until the verification file records a verdict the status stays Unverified.
+
+## 6. Verify
+
+```
+omit-guard status
+```
+
+Names must read `on`. The status output also names the gate strength for the host, which is the word in `status-wording.md` and no stronger.
+
+## Limits
+
+- Agent Guard redacts detected values, not all sensitive data.
+- Postal addresses are not detected in v1.
+- Names are found by an imperfect English model (spaCy `md`) and non-English names are not covered. Email header display names are redacted only when a .eml or .msg file is read through `guard_fetch`, not for mail that reaches the model through hooks or the proxy.
+- What you type in the prompt box is not protected. Agent Guard covers tool and file content only.
+- Pictures and recordings are not read. The Claude Code hook passes images, PDF files and audio to the model unredacted, image pixels and PDF text included. An MCP server wrapped by `omit-guard proxy` has its non-text parts replaced with a note.
+- `omit-guard trace` is hygiene, not a security boundary. On a host where the agent has a shell, a compromised agent can read the original file or the store.
+- On first run, `omit-guard setup` downloads the names model once from github.com after you answer y/N, showing the URL and size. Servers, hooks and the proxy never download. Air-gapped: `omit-guard names install --from WHEEL`.
+- Until the model is installed, names are `missing` and every call fails closed with `GUARD_NAMES_MODEL_MISSING`.
+- URL wrapped servers are Unverified. TLS verification cannot be disabled; TLS-inspecting networks can produce `GUARD_TLS_ERROR`, and v1 has no custom CA or workaround.
+- On Claude Code, while the names model is missing, a result that holds only an image has no text to check and is still delivered.
+- The Claude Code hook checks text only: a number in a JSON result, such as a card number stored as an integer, is not checked. The proxy checks numbers.
+- Tool results that carry placeholders get a short note once per session on every host this guide covers. The warning that a reply contains placeholders is added only on Hermes, because no other host has a documented hook that rewrites the model's reply.

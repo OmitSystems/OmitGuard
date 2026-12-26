@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "gmail": {
+      "command": "omit-guard",
+      "args": ["proxy", "--host", "claude-code", "--", "<gmail-mcp-command>"],
+      "env": {"OMIT_GUARD_HOST": "claude-code"}
+    }
+  }
+}

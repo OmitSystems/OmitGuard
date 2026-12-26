@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "omit-guard"
+version = "0.1.0"
+description = "Redacts sensitive content before an AI agent's model reads it."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = ["cryptography>=42", "spacy>=3.8,<3.9", "mcp>=1.27,<2"]
+
+[project.optional-dependencies]
+msg = ["extract-msg"]
+pdf = ["pypdfium2"]
+
+[project.urls]
+Repository = "https://github.com/OmitSystems/OmitGuard"
+
+[project.scripts]
+omit-guard = "omit_guard.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/omit_guard"]

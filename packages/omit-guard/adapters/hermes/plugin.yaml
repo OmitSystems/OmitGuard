@@ -1,0 +1,13 @@
+name: omit-guard
+version: 0.1.0
+license: MIT
+description: Redacts detected sensitive values from tool results before the model reads them.
+provides_tools:
+  - guard_fetch
+  - guard_redact
+  - guard_policy
+  - guard_status
+provides_hooks:
+  - transform_tool_result
+  - transform_llm_output
+python_dependencies: ["omit-guard==0.1.0"]

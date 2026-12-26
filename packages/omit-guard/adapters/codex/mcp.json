@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "omit-guard": {
+      "command": "omit-guard",
+      "args": ["serve"]
+    }
+  }
+}

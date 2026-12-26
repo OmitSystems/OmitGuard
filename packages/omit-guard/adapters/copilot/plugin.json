@@ -1,0 +1,9 @@
+{
+  "name": "omit-guard",
+  "description": "Replaces detected sensitive values in tool results with placeholders, offline.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "skills": "skills/",
+  "hooks": "hooks/hooks.json",
+  "mcpServers": "mcp.json"
+}

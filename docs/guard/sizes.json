@@ -1,0 +1,17 @@
+{
+  "model_wheel": {
+    "file": "en_core_web_md-3.8.0-py3-none-any.whl",
+    "bytes": 33480380,
+    "mb": 33.5
+  },
+  "guard_wheel": {
+    "file": "omit_guard-0.1.0-py3-none-any.whl",
+    "bytes": 33270,
+    "mb": 0.0,
+    "note": "built locally; not published, so pip download omit-guard has nothing to measure"
+  },
+  "install_total": {
+    "mb": 363.0,
+    "note": "measured by T0 (amendment 38): about 329 MB core plus 33.5 MB model"
+  }
+}

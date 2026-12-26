@@ -1,0 +1,43 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "WebFetch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "omit-guard",
+            "args": ["hook", "pre-tool-use"],
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Read|Bash|PowerShell|Grep|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "omit-guard",
+            "args": ["hook", "post-tool-use"],
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "omit-guard",
+            "args": ["hook", "session-start"],
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

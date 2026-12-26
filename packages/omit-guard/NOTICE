@@ -1,0 +1,20 @@
+Omit Agent Guard (omit-guard)
+
+Third-party components installed with, or fetched by, omit-guard. The six below are the main ones.
+The Claude Desktop bundle (.mcpb) carries the whole dependency tree, and the full list with versions
+and licences ships inside it as THIRD_PARTY_LICENSES.txt next to this file.
+
+numpy (BSD-3-Clause). Installed as a dependency of spaCy.
+certifi (MPL-2.0). Installed as a dependency. Source: https://github.com/certifi/python-certifi
+tqdm (MPL-2.0 and MIT). Installed as a dependency of spaCy. Source: https://github.com/tqdm/tqdm
+spaCy (MIT). Core dependency.
+cryptography (Apache-2.0 or BSD-3-Clause). Core dependency.
+mcp (MIT). Core dependency.
+
+en_core_web_md 3.8.0 (MIT), downloaded once by `omit-guard setup` or bundled in the Claude Desktop extension.
+The model was trained on OntoNotes 5, the ClearNLP Constituent-to-Dependency Conversion of the
+Penn Treebank, WordNet 3.0 and GloVe Common Crawl vectors. See the model's meta.json for the
+authoritative list.
+
+extract-msg (GPL), RTFDE (LGPL) and pcodedmp (GPL) are never installed by omit-guard. extract-msg is
+imported only if the user installs it separately.

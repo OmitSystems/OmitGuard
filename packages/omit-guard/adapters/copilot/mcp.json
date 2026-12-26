@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "omit-guard": {
+      "type": "stdio",
+      "command": "omit-guard",
+      "args": ["serve"]
+    }
+  }
+}

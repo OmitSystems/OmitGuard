@@ -1,0 +1,40 @@
+{
+  "manifest_version": "0.3",
+  "name": "omit-guard",
+  "display_name": "Omit Guard",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Redacts sensitive content before the model reads it. Strength is Unverified: it was not run inside Claude Desktop, which has no output rewrite hook, so the model can still read raw files through other tools. Names start on from the bundled model; run omit-guard names install to reinstall it from the bundled wheel.",
+  "author": {"name": "Omit Systems"},
+  "server": {
+    "type": "python",
+    "entry_point": "server/main.py",
+    "mcp_config": {
+      "command": "python",
+      "args": ["${__dirname}/server/main.py", "--host", "claude-desktop"],
+      "env": {
+        "OMIT_GUARD_SESSION": "claude-desktop",
+        "OMIT_GUARD_BUNDLED_MODEL": "${__dirname}/server/model/en_core_web_md-3.8.0-py3-none-any.whl",
+        "OMIT_DATA_DIR": "${user_config.data_dir}"
+      }
+    }
+  },
+  "tools": [
+    {"name": "guard_fetch", "description": "Read a file with sensitive values replaced by placeholders."},
+    {"name": "guard_redact", "description": "Redact sensitive values in text."},
+    {"name": "guard_policy", "description": "Add entity types to redact. Types can only be added."},
+    {"name": "guard_status", "description": "Report tier, names state and gate strength."}
+  ],
+  "user_config": {
+    "data_dir": {
+      "type": "directory",
+      "title": "Data directory",
+      "description": "Where the encrypted placeholder store lives. Leave empty for the default shared with the omit-guard command.",
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": ["win32", "darwin"],
+    "runtimes": {"python": ">=3.11,<3.12"}
+  }
+}

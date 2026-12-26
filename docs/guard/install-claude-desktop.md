@@ -1,0 +1,56 @@
+# Install Agent Guard in Claude Desktop
+
+Strength: Unverified for MCP tools and for built-in tools. Nothing was run inside Claude Desktop. Desktop has no output-rewrite hook, so the guard runs as an MCP server only, and the model can still read raw files through any tool that does not go through `guard_fetch`.
+
+Free means everything: every detector, names included, every adapter and the proxy, with no licence and no trial. The only paid part is the fine-tuned Accuracy model, a later addition that arrives through an installed, entitled Omit. Nothing in this install needs it.
+
+## 1. Fresh-install behaviour
+
+A fresh install has no names model. Names are `missing` and every redaction fails closed with `GUARD_NAMES_MODEL_MISSING` until `omit-guard setup` runs. This is intended: there is no silent fallback to a weaker mode.
+
+## 2. Prerequisites
+
+Python 3.11 or newer, in the same environment the host will start `omit-guard` from.
+
+## 3. Install the package
+
+```
+pip install ./packages/omit-guard
+```
+
+Run this from a clone of the repository, or install the published package with `uv tool install omit-guard`.
+
+## 4. First run
+
+Run `omit-guard setup`. It prints the limits, then asks y/N before it downloads the names model once from github.com, showing the URL and size (33.5 MB). Servers, hooks and the proxy never download. Air-gapped: `omit-guard names install --from WHEEL`.
+
+## 5. Connect the host
+
+Open the `omit-guard.mcpb` bundle in Claude Desktop (Settings, Extensions). The bundle carries the names model, so a Desktop install starts with names `on`. If the bundled model fails to install (missing file or hash mismatch), names stay `missing` and every call fails closed with `GUARD_NAMES_MODEL_MISSING`; the bundle never downloads.
+
+The bundle size is measured at build time and printed by the build script. It is not quoted here.
+
+The bundle sets `OMIT_GUARD_SESSION=claude-desktop` and passes `--host claude-desktop`, which selects only the gate row, not the session.
+
+## 6. Verify
+
+```
+omit-guard status
+```
+
+Names must read `on`. The status output also names the gate strength for the host, which is the word in `status-wording.md` and no stronger.
+
+## Limits
+
+- Agent Guard redacts detected values, not all sensitive data.
+- Postal addresses are not detected in v1.
+- Names are found by an imperfect English model (spaCy `md`) and non-English names are not covered. Email header display names are redacted only when a .eml or .msg file is read through `guard_fetch`, not for mail that reaches the model through hooks or the proxy.
+- What you type in the prompt box is not protected. Agent Guard covers tool and file content only.
+- Pictures and recordings are not read. The Claude Code hook passes images, PDF files and audio to the model unredacted, image pixels and PDF text included. An MCP server wrapped by `omit-guard proxy` has its non-text parts replaced with a note.
+- `omit-guard trace` is hygiene, not a security boundary. On a host where the agent has a shell, a compromised agent can read the original file or the store.
+- On first run, `omit-guard setup` downloads the names model once from github.com after you answer y/N, showing the URL and size. Servers, hooks and the proxy never download. Air-gapped: `omit-guard names install --from WHEEL`.
+- Until the model is installed, names are `missing` and every call fails closed with `GUARD_NAMES_MODEL_MISSING`.
+- URL wrapped servers are Unverified. TLS verification cannot be disabled; TLS-inspecting networks can produce `GUARD_TLS_ERROR`, and v1 has no custom CA or workaround.
+- On Claude Code, while the names model is missing, a result that holds only an image has no text to check and is still delivered.
+- The Claude Code hook checks text only: a number in a JSON result, such as a card number stored as an integer, is not checked. The proxy checks numbers.
+- Tool results that carry placeholders get a short note once per session on every host this guide covers. The warning that a reply contains placeholders is added only on Hermes, because no other host has a documented hook that rewrites the model's reply.

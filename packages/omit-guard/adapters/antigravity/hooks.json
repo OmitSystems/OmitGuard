@@ -1,0 +1,12 @@
+{
+  "omit-guard": {
+    "PostToolUse": [
+      {
+        "matcher": "read_file|run_command|call_mcp_tool|search_web|mcp_.*",
+        "hooks": [
+          {"type": "command", "command": "python hooks/after_tool.py", "timeout": 20}
+        ]
+      }
+    ]
+  }
+}

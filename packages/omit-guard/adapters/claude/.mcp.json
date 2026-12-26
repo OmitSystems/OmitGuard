@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "omit-guard": {
+      "command": "omit-guard",
+      "args": ["serve"],
+      "env": {"OMIT_GUARD_HOST": "claude-code"}
+    }
+  }
+}
