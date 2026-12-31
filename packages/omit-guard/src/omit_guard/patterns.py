@@ -2,6 +2,7 @@ import ipaddress
 import re
 from collections.abc import Iterator
 
+from . import credentials
 from .detector import merge
 from .types import Detection
 
@@ -160,6 +161,7 @@ def _secret(t: str) -> Iterator[Detection]:
             break
         yield Detection(m.start(), end + len(end_mark), "SECRET", 0.99)
         pos = end + len(end_mark)
+    yield from credentials.find(t)
 
 
 def _national_id(t: str) -> Iterator[Detection]:

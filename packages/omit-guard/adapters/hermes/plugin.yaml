@@ -1,5 +1,5 @@
 name: omit-guard
-version: 0.1.0
+version: 0.1.1
 license: MIT
 description: Redacts detected sensitive values from tool results before the model reads them.
 provides_tools:
@@ -10,4 +10,4 @@ provides_tools:
 provides_hooks:
   - transform_tool_result
   - transform_llm_output
-python_dependencies: ["omit-guard==0.1.0"]
+python_dependencies: ["omit-guard==0.1.1"]

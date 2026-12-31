@@ -13,9 +13,9 @@ from dataclasses import dataclass
 from typing import Protocol
 from urllib.parse import urlsplit
 
-from . import api, names, placeholders
+from . import api, credentials, names, placeholders
 from .errors import BLOCKED_REQUEST_TEXT, NON_TEXT_NOTE, GuardError
-from .types import BATCH_SEP
+from .types import BATCH_SEP, Detection
 from .wrap.types import DENIED_HEADERS, ENV_VAR_PATTERN, HEADER_NAME_PATTERN, HOST_PATTERN
 
 logging.disable(logging.CRITICAL)
@@ -240,18 +240,22 @@ class _Ctx:
     def __init__(self, listed_tools):
         self.listed = listed_tools
         self.strings: list[str] = []
-        self.index: dict[str, int] = {}
+        self.index: dict[tuple[str, bool], int] = {}
+        self.secret: set[int] = set()
 
-    def slot(self, s: str) -> _Slot:
-        i = self.index.get(s)
+    def slot(self, s: str, field: str = "") -> _Slot:
+        key = (s, bool(field) and credentials.is_secret_field(field, s))
+        i = self.index.get(key)
         if i is None:
-            i = self.index[s] = len(self.strings)
+            i = self.index[key] = len(self.strings)
             self.strings.append(s)
+            if key[1]:
+                self.secret.add(i)
         return _Slot(i)
 
 
-def _num(ctx, n):
-    return _Num(ctx.slot(str(n)).i, n)
+def _num(ctx, n, field=""):
+    return _Num(ctx.slot(str(n), field).i, n)
 
 
 def _note_part() -> dict:
@@ -278,15 +282,15 @@ def _parts(v):
     return _part(v)
 
 
-def _prep(node, path: tuple, ctx: _Ctx):
+def _prep(node, path: tuple, ctx: _Ctx, field: str = ""):
     if len(path) > MAX_DEPTH:
         raise GuardError("GUARD_OVERSIZE")
     if isinstance(node, str):
-        return ctx.slot(node) if node else node
+        return ctx.slot(node, field) if node else node
     if isinstance(node, (int, float)) and not isinstance(node, bool):
-        return _num(ctx, node)
+        return _num(ctx, node, field)
     if isinstance(node, list):
-        return [_prep(x, path + ("[]",), ctx) for x in node]
+        return [_prep(x, path + ("[]",), ctx, field) for x in node]
     if not isinstance(node, dict):
         return node
     items = []
@@ -313,7 +317,7 @@ def _prep(node, path: tuple, ctx: _Ctx):
               and _NAME_RE.fullmatch(v) and v in ctx.listed):
             out = v
         else:
-            out = _prep(v, path + (k,), ctx)
+            out = _prep(v, path + (k,), ctx, credentials.field_name(node, k))
         items.append((key, out))
     return _Dict(items)
 
@@ -338,12 +342,19 @@ def _fill(node, strings):
     return node
 
 
-def _redact_all(strings: list[str], session_key: str) -> list[str]:
+def _redact_all(strings: list[str], session_key: str, secret=frozenset()) -> list[str]:
+    """`secret` holds the indexes of the strings to hide whole."""
     if not strings:
         return []
     joined = BATCH_SEP.join(s.replace("\x00", "�") for s in strings)
+    spans, start = [], 0
+    for i, s in enumerate(strings):
+        if i in secret:
+            spans.append(Detection(start, start + len(s), "SECRET", 1.0))
+        start += len(s) + len(BATCH_SEP)
+    extra = {"extra_spans": spans} if spans else {}
     try:
-        out = api.redact_text(joined, session_key=session_key).text
+        out = api.redact_text(joined, session_key=session_key, **extra).text
     except GuardError:
         raise
     except Exception:
@@ -357,7 +368,7 @@ def _redact_all(strings: list[str], session_key: str) -> list[str]:
 def walk(node, *, path: tuple, session_key: str, listed_tools: set[str]):
     ctx = _Ctx(listed_tools)
     prepared = _prep(node, path, ctx)
-    return _fill(prepared, _redact_all(ctx.strings, session_key))
+    return _fill(prepared, _redact_all(ctx.strings, session_key, ctx.secret))
 
 
 def annotate_call(out: dict, session_key: str) -> dict:

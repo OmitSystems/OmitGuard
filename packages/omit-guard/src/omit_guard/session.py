@@ -1,4 +1,5 @@
 import re
+from bisect import bisect_left, bisect_right
 from collections import Counter
 from collections.abc import Sequence
 
@@ -44,8 +45,8 @@ def redact(text: str, *, session_key: str, types: frozenset[str] | None, store: 
     escaped, cuts = _escape(text, store.allocated_tokens(session_key))
     extra = [
         Detection(
-            d.start + len(_PREFIX) * sum(c <= d.start for c in cuts),
-            d.end + len(_PREFIX) * sum(c < d.end for c in cuts),
+            d.start + len(_PREFIX) * bisect_right(cuts, d.start),
+            d.end + len(_PREFIX) * bisect_left(cuts, d.end),
             d.entity_type, d.score,
         )
         for d in extra_spans or ()

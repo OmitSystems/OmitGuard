@@ -39,16 +39,18 @@ def _fixed(node, key, value):
     return (key in ("type", "mode") and value in HOST_LITERALS) or _media(node, key, value)
 
 
-def _leaves(node, key=None, parent=None):
+def _leaves(node, key=None, parent=None, field=""):
+    """Each string to check, with the name of the field that holds it."""
+    from omit_guard import credentials
     if isinstance(node, str):
         if not _fixed(parent, key, node):
-            yield node
+            yield node, field
     elif isinstance(node, dict):
         for k, v in node.items():
-            yield from _leaves(v, k, node)
+            yield from _leaves(v, k, node, credentials.field_name(node, k))
     elif isinstance(node, list):
         for v in node:
-            yield from _leaves(v)
+            yield from _leaves(v, field=field)
 
 
 def _map(node, fn, key=None, parent=None):
@@ -100,13 +102,15 @@ def _covered(tool_name):
 
 
 def _redact(response):
-    strings = list(_leaves(response))
+    from omit_guard import api, credentials, placeholders, proxy
+    leaves = list(_leaves(response))
+    strings = [text for text, _ in leaves]
     if sum(len(s.encode("utf-8", "replace")) for s in strings) > MAX_HOOK_BYTES:
         raise ValueError
-    from omit_guard import api, placeholders, proxy
     key = api.resolve_session_key(os.environ.get("CLAUDE_PROJECT_DIR"), "claude")
     # one call for the whole result: one per string outlasts the hook on a long file list
-    redacted = proxy._redact_all(strings, key)
+    redacted = proxy._redact_all(
+        strings, key, {i for i, (text, field) in enumerate(leaves) if credentials.is_secret_field(field, text)})
     for i, text in enumerate(redacted):
         noted = placeholders.annotate_result(text, key)
         if noted != text:

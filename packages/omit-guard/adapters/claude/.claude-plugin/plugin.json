@@ -1,7 +1,7 @@
 {
   "name": "omit-guard",
   "displayName": "Omit Agent Guard",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Replaces detected sensitive values with placeholders before the model reads them. Only MCP servers wrapped by the proxy are Strong; the hook path for built-in tools and unwrapped MCP servers is Advisory.",
   "license": "MIT",
   "keywords": ["privacy", "redaction", "pii"]

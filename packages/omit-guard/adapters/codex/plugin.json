@@ -1,6 +1,6 @@
 {
   "name": "omit-guard",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "description": "Omit Agent Guard: read files and email (including .eml and .msg) through guard_fetch so detected sensitive values reach the model as placeholders. Unverified strength.",
   "author": {"name": "Omit Systems", "url": "https://omitsys.com"},

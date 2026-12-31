@@ -269,9 +269,9 @@ def _mask_argv(argv: list) -> list:
 
 
 def _mask_text(text: str) -> str:
+    text = _USERINFO.sub(_WITHHELD, text)
     if PatternDetector().detect(text, frozenset({"SECRET"})):
         return _WITHHELD
-    text = _USERINFO.sub(_WITHHELD, text)
     found = _ASSIGNED.search(text)
     return text[:found.end()] + _WITHHELD if found else text
 

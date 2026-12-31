@@ -1,7 +1,7 @@
 {
   "name": "omit-guard",
   "description": "Replaces detected sensitive values in tool results with placeholders, offline.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "skills": "skills/",
   "hooks": "hooks/hooks.json",

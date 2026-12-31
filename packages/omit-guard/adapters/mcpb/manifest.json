@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "omit-guard",
   "display_name": "Omit Guard",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "description": "Redacts sensitive content before the model reads it. Strength is Unverified: it was not run inside Claude Desktop, which has no output rewrite hook, so the model can still read raw files through other tools. Names start on from the bundled model; run omit-guard names install to reinstall it from the bundled wheel.",
   "author": {"name": "Omit Systems"},
